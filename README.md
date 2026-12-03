@@ -1,119 +1,125 @@
 # PicLoom
 
-单人 Windows 本地生图工作台的 P0 框架。React + TypeScript + Vite / React Intl；.NET 10 Minimal API / Kestrel；EF Core SQLite；WinForms 托盘。生图走用户自带凭据（BYOK）的中转站：仓库内不含任何假上游，不内置 Key、不做本地推理，费用由用户与其上游服务商结算。
+![PicLoom 横幅，生成插画里的紫色亚克力板、玻璃球和一组图像样张](docs/showcase/banner.jpg)
 
-## 环境
+PicLoom 是一个给单人使用的 Windows 本地图像生成工作台。把提示词、参考图、任务状态和生成结果放在一个界面里。你可以写一句提示词直接建任务，也可以在「模板」页收藏常用写法，给后续任务挑选分组。
 
-- Windows x64，.NET **10 SDK**（不是只有 Runtime）。`dotnet --info` 应列出 10.0 SDK。
-- Node.js 24 LTS 和 npm。
-- 完整测试中的浏览器端到端用例使用本机 Google Chrome（独立无头实例，不读取用户配置）；无需安装浏览器扩展。应用本身仍可使用默认浏览器。
-- 首次还原依赖需要网络；还原后本地数据管理不需要上游服务，但生图始终需要可用的中转站 Base URL 与 API Key。
-- 本框架不是生产安装包，不承诺干净 Windows VM 的开箱安装验收。
+这是 P0 源码项目。界面、任务数据库和图像文件在本机，生图由你配置的 OpenAI 兼容中转服务执行，费用由该服务结算。需要自行构建，目前 GitHub Releases 没有安装包。下方流程可以先从无凭据界面开始，真正提交时才需要可用的 API Key。
 
-## 安装、构建与测试
+[介绍页](https://huahua-technophile.github.io/PicLoom_Super-image-playground/) · [首次使用](#从一条任务开始) · [启动](#在-windows-启动) · [源码](#沿源码追踪请求)
 
-在仓库根目录执行（PowerShell 或 Git Bash）：
+横幅是生成插画。五张紫色样张表现的是从同一构思尝试不同画面的过程。
 
-```sh
+## 从一条任务开始
+
+[![PicLoom 真实前端构建的空数据任务页，页面提示未配置 API Key，并显示提示词、参考图、尺寸和生成参数](docs/showcase/task-empty.webp)](docs/showcase/task-empty.webp)
+
+空数据界面，采用真实前端构建与本地测试夹具。用于展示首次打开任务页的样子；这次取图未运行 .NET 后端或调用图像服务。
+
+1. 在「任务」页先填提示词，看看「图像尺寸」里的自动、按比例、自定义宽高。分组保留「未分组」即可。当前没有 API Key 时可以看表单，生成按钮会保持禁用。
+2. 准备好中转服务后，进入「设置」的「API 连接（BYOK）」，填服务的 Base URL、API Key 和模型名，再保存。服务商文档里的模型名优先于界面示例。
+3. 回到「任务」，先把张数留在 1，选「自动」或一个服务商明确支持的尺寸，再点「生成」。列表开始轮询；打开详情可以看参数快照、状态及实际结果。先记录这一条任务的 ID，后续排查时更容易找到对应的日志。
+
+可以先取同一个画面试前后两种流程。例如第一条只写「一盏磨砂玻璃台灯，靠窗，画面保留左侧留白」，看基础文生图是否可用；下一条再加一张你有权使用的参考图，保留同一提示词，核对服务商是否支持图像编辑。两条分别是独立任务，也分别可能产生费用。
+
+| 如果你想…… | 在任务页这样选 |
+| --- | --- |
+| 只靠文字生成一张图 | 参考图留空，走 `/v1/images/generations` |
+| 按参考图重新构图 | 加本地 PNG、JPEG 或 WebP，最多 4 张、单张 10 MiB，走 `/v1/images/edits`。也可添加符合要求的 HTTPS 图像链接 |
+| 对照同一提示词的几个结果 | 在同一任务里选 2–4 张。按上游实际返回数显示结果，数量也可能与请求不同 |
+| 下一次接着修改 | 在「模板」页单独保存常用提示词。建新任务时可选择已有分组，旧任务保留原有快照 |
+
+[详细参数、尺寸表与设计记录](docs/product/increment-01-byok-quickstart.md)
+
+## 在 Windows 启动
+
+准备 Windows x64、.NET **10 SDK**、Node.js 24 LTS 和 npm。用 `dotnet --info` 确认安装了 SDK。项目在 [global.json](global.json) 中声明 10.0.100，允许在 10.0 内选更新的功能带。首次恢复依赖需要网络；[NuGet.Config](NuGet.Config) 使用官方包源。构建后可离线查看本地任务和文件。
+
+在仓库根目录执行：
+
+~~~powershell
 npm ci --prefix src/PicLoom.Web
 npm run build --prefix src/PicLoom.Web
 dotnet build PicLoom.sln
-dotnet test PicLoom.sln
-npm test --prefix src/PicLoom.Web -- --run
-```
-
-前端构建写入 `src/PicLoom.Api/wwwroot`，后端构建复制到输出目录。先构建 UI 再构建 .NET；仅 `dotnet build` 不会安装 npm 依赖。生成目录、数据库、测试产物不纳入 Git；npm 与 NuGet 锁文件保留。仓库 `NuGet.Config` 明确使用官方包源，不修改用户全局 NuGet 配置。
-
-也可在 PowerShell 执行 `./scripts/verify.ps1`，它按上述顺序安装、构建与测试，并将原始输出和 TRX 保存到 `artifacts/verification`；任一命令失败即停止。
-
-`dotnet test PicLoom.sln`：仅 `tests/PicLoom.LiveTests` 的 3 条真实冒烟（文生图 / 单参考图 `edits` / `count=2`）。未配置凭证时显示为 Skipped（不是失败），因此它**不是**构建门禁；真实回归请在配置好 BYOK 后手动跑。
-
-真实上游调用由 `tests/PicLoom.LiveTests`（`Category=Live`）承担：三条真实调用 —— 文生图、单参考图 `edits`、`count=2` 多图，一次冒烟共 **3 次**上游调用。凭据优先取环境变量 `PICLOOM_LIVE_BASE_URL` / `PICLOOM_LIVE_API_KEY` / `PICLOOM_LIVE_MODEL`，其次取本机已保存的 BYOK（DPAPI 解密）；两者都没有时三条用例 **Skip 而不是失败**，不作为构建门禁。
-
-```sh
-dotnet test tests/PicLoom.LiveTests --filter Category=Live
-```
-
-排障看日志：`./scripts/logs.ps1 -TaskId <guid>`（不带 `-TaskId` 则看尾部若干行）。每个事件一行，字段分别为 `provider.dispatch`（`transport`/`path`/`size`/`count`/`quality`/`format`/`transparent`/`moderation`/`references`/`prompt` 前 60 字）、`provider.success`（`status`/`elapsedMs`/`images`/`bytes`）、`provider.failure`（`status`/`elapsedMs`/`errorKind`/`errorSnippet` 前 200 字）、`task.transition`（`phase`/`from`/`to`/`errorCode`）。API Key 永不入日志。
-
-## 启动（同源 UI，推荐）
-
-```sh
 dotnet run --project src/PicLoom.Api --no-launch-profile -- --open-browser
-```
+~~~
 
-浏览器由程序打开 `http://127.0.0.1:5278`，携带内存生成的短期一次性引导令牌；页面立即清理 fragment 并兑换 HttpOnly 会话。直接手输地址而没有会话会提示通过启动器打开，不会匿名开放 API。令牌不会输出至控制台；不要复制或分享含令牌的地址。
+先构建前端。Vite 把文件写到 `src/PicLoom.Api/wwwroot`，.NET 构建再把它们复制到输出目录。程序会打开浏览器完成一次授权。直接打开 `http://127.0.0.1:5278` 后出现引导提示时，从终端启动命令或托盘重新打开，不要分享带会话引导信息的地址。
 
-托盘方式：
+<details>
+<summary>托盘、独立数据目录和 Vite 开发模式</summary>
 
-```sh
-dotnet run --project src/PicLoom.Host
-```
+**托盘。** 构建完成后运行 `dotnet run --project src/PicLoom.Host`。托盘菜单可重开界面或退出。关掉浏览器窗口时后台继续工作；启用托盘前先退出同端口或同数据目录的 API 实例。
 
-托盘可重开界面或退出；关闭浏览器不会结束后台任务。Host 与 API 使用同一应用逻辑，Host 不实现 Provider 或存储。不要同时运行直接 API 和托盘实例占用相同端口/数据目录。
+**独立启动。** 默认数据目录是 `%LOCALAPPDATA%\PicLoom`。要测试空白工作台，使用新的目录与端口：
 
-默认数据目录 `%LOCALAPPDATA%\PicLoom`，与代码/程序目录分开。可显式选择独立数据目录与端口：
-
-```sh
+~~~powershell
 dotnet run --project src/PicLoom.Api --no-launch-profile -- --PicLoom:Port 5279 --PicLoom:DataDirectory "D:/PicLoom Data" --open-browser
-```
+~~~
 
-仅支持 `127.0.0.1` 绑定，不接受 `0.0.0.0` 或自定义 Kestrel endpoints；端口占用时失败，不扩大监听。文件独占锁防止两个后端同时使用数据目录。退出服务后备份整个数据目录（数据库及图片一起），不要在线复制 SQLite 主文件冒充完整备份。
+程序只监听 IPv4 loopback；端口冲突会停止启动，数据目录由应用独占。备份时退出进程，把数据库和图片一起备份。
 
-## 开发模式（Vite 热更新）
+**热更新。** 第一终端执行 `npm run dev --prefix src/PicLoom.Web`；第二个 PowerShell 终端执行：
 
-终端 1：
+~~~powershell
+$env:ASPNETCORE_ENVIRONMENT = "Development"
+dotnet run --project src/PicLoom.Api --no-launch-profile -- --open-browser --dev-ui
+~~~
 
-```sh
-npm run dev --prefix src/PicLoom.Web
-```
+Vite 固定使用 `127.0.0.1:5173`，把 `/api` 转发到默认后端 `127.0.0.1:5278`。生产模式不接收该代理；本地地址统一用 `127.0.0.1`。
 
-终端 2，Git Bash：
+</details>
 
-```sh
-ASPNETCORE_ENVIRONMENT=Development dotnet run --project src/PicLoom.Api --no-launch-profile -- --open-browser --dev-ui
-```
+## 提交以后看哪里
 
-PowerShell 对应先执行 `$env:ASPNETCORE_ENVIRONMENT="Development"`，再运行相同的 `dotnet run` 命令。
+开始前，在设置里可先点「测试连接」。该按钮读取服务商的模型列表端点，不发起生图请求。填写的 Key 或同一服务 origin 已保存的 Key 也可能随探测发送。连接成功说明这个读取请求能完成，具体模型、尺寸和端点的支持情况仍以服务商为准。碰到「无法确认」，先核对 Base URL、凭据适用的账号和服务商文档。
 
-Vite 固定监听 `127.0.0.1:5173`，将 `/api` 代理至 `127.0.0.1:5278`，浏览器仍只访问一个 origin。只有 Development 模式允许该固定代理 Host；生产模式拒绝它。没有通配 CORS，也不需要浏览器直接访问上游。`localhost` 与 `127.0.0.1` 不混用。
+提交以后，在「任务详情」核对看到的三样东西：
 
-## 首次使用（BYOK）
+- **输入。** 看提示词、参考图和生成参数快照，确认记录与原来提交的内容一致。
+- **产物。** 看实际返回的张数、像素和格式。图像以收到的字节判定 PNG、JPEG 或 WebP，输入尺寸只代表请求值。
+- **状态。** 排队中或生成中可以等页面轮询。「结果未知」表示上游可能已经接收了请求；PicLoom 不会自动再次发起生图。先核对服务商的请求记录和额度，再决定要不要新建任务。
 
-1. 打开 Settings → API 连接，填写中转站 **Base URL**、**API Key** 与**模型名**（如 `gpt-image-1`，以中转站文档为准），点"保存"。保存后卡片显示"已配置"与 `sk-…` 掩码，Key 不回显明文。
-2. 可选：点"测试连接"确认能否连上（只 `GET {base}/v1/models`，不产生生图计费、不新增任务）；返回"无法确认"时直接生成一次即可验证。
-3. 回到任务页：模型下拉可选 `gpt-image-1` / `gpt-image-2` 或"自定义（填中转站模型名）"，写提示词、选尺寸（自动 / 24 挡 / 自定义比例 / 精确像素）后点"生成"，不需要预先创建模板、分辨率档案或任务组。未配置 Key 时"生成"按钮禁用并提示去配置，没有无凭据的试跑入口。
-4. 图片由真实中转站返回：按实际字节落盘，MIME 由魔数判定，宽高以响应为准（不等于你请求的挡位大小）。
-5. 上游已派发后失败（含 401 / 404 / 429 / 超时 / 断连）一律进入 `Unknown`，界面展示未知结果警告；后台**不自动发第二次 POST**、不换模型重试。
-6. 修改或删除模板/分辨率后，任务历史保留创建时的快照。非空任务组删除返回冲突，避免意外级联删除历史。
-7. 退出再启动，重新授权后可查询原任务及文件资产。中英切换不翻译用户内容、不改变 Provider/model ID 或状态枚举。
+| 卡在哪里 | 先查什么 |
+| --- | --- |
+| 生成按钮灰色 | 是否已保存 BYOK；也检查模型名、提示词长度和自定义宽高提示 |
+| 401、403、404 或 429 | 查凭据与模型名是否属于当前 Base URL，并核对限额或服务状态 |
+| 想要透明底，格式选了 JPEG | 选 PNG 或其他服务商支持透明的格式，再启用透明背景 |
+| 想删一个分组但还留着旧任务 | 应用保留非空分组以保护历史；删除模板也不会删掉任务快照 |
 
-当前没有人工重试、取消操作入口或批量任务；`Cancelled` 状态与 Attempt 扩展字段只是领域骨架。
+按任务查看日志可用 `./scripts/logs.ps1 -TaskId <guid>`，依次对照 `provider.dispatch`、`provider.success` / `provider.failure` 和 `task.transition`。日志里可能有提示词片段和上游错误摘要，转发前请检查。
 
-## SQLite 迁移
+## 沿源码追踪请求
 
-首次启动自动执行 EF Core migrations，不使用 `EnsureCreated` 跳过迁移。显式运行：
+[![请求去向示意，浏览器把提示词和参考图交给本机 API，所选图像服务生成图片后返回给本机，任务快照和图片保存在本机](docs/showcase/request-flow.webp)](docs/showcase/request-flow.webp)
 
-```sh
-dotnet tool restore
-dotnet ef database update --project src/PicLoom.Infrastructure
-```
 
-设计时路径遵循 Infrastructure 设计时工厂的环境变量 `PICLOOM_DATA_DIR`；运行时路径使用 `PicLoom:DataDirectory`，执行显式迁移时应指向同一目录并停止应用。新版本迁移前须备份；当前只有首个开发 schema，不提供生产升级/降级保证。
+| 要看哪一步 | 对应入口 |
+| --- | --- |
+| 表单怎么变成任务 | [任务页](src/PicLoom.Web/src/pages/TasksPage.tsx) → [HTTP 端点](src/PicLoom.Api/Endpoints.cs) → [本地任务服务](src/PicLoom.Infrastructure/Services/PicLoomService.cs) |
+| 排队和派发怎么处理 | [后台 Worker](src/PicLoom.Infrastructure/Generation/GenerationWorker.cs)与[状态机](src/PicLoom.Core/Generation.cs) |
+| 文生图或图生图走哪个端点 | [OpenAI 兼容适配器](src/PicLoom.Infrastructure/Providers/OpenAiCompatibleImageProvider.cs) |
+| 图片和密钥存在哪里 | [本地图像资产](src/PicLoom.Infrastructure/Assets/LocalAssetStore.cs)、[SQLite 映射](src/PicLoom.Infrastructure/Persistence/PicLoomDbContext.cs)、[DPAPI 存储](src/PicLoom.Infrastructure/Security/DpapiSecretStore.cs) |
+| 浏览器怎样获得本地会话 | [程序入口](src/PicLoom.Api/ApiApplication.cs)和[会话服务](src/PicLoom.Api/Security/LocalSessionService.cs) |
 
-## 安全边界
+React/TypeScript 负责表单和轮询，.NET Minimal API 负责同源页面与接口，单 Worker 消费 SQLite 里的任务并调用外部服务。托盘 Host 复用 API。第一次启动执行 EF Core 迁移。要手动迁移，请先停应用并备份完整目录；让设计时的 `PICLOOM_DATA_DIR` 指向运行时的 `PicLoom:DataDirectory`，再执行 `dotnet tool restore` 和 `dotnet ef database update --project src/PicLoom.Infrastructure`。
 
-- API 验证 loopback、Host、Origin、`Sec-Fetch-Site`；变更请求还需会话内存中的 CSRF 令牌。
-- 引导令牌 2 分钟、单次兑换；会话进程内保存，8 小时到期，重启后需重新打开授权界面。
-- HttpOnly、SameSite=Strict cookie；本地 HTTP 不设置 Secure，因此不能声称提供 HTTPS 传输保障。此模式不防同一 Windows 用户下的恶意进程。
-- CSP 限制为本地资源，无远程脚本；静态 UI 同源提供，图片仅通过授权 API 读取。
-- `ISecretStore` / Windows DPAPI CurrentUser 按 origin 加密保存中转站 Key，非 Windows 不退化明文；API Key 不回显明文、不入日志、不进数据库。
-- 长期 Key 不写普通配置、日志、数据库、localStorage 或测试快照。浏览器仅允许持久化语言偏好。
-- 文件原子写入不等于完成资产恢复协议；完整孤儿 reconcile、备份、安装升级和真实服务收费安全仍需后续 PoC。
+PicLoom 用 Windows DPAPI 加密保存 BYOK 凭据，并按当前 Windows 用户及服务 origin 读取。凭据用于请求认证，网页只显示掩码。本地会话以一次性引导令牌建立，通过 HttpOnly cookie 和内存 CSRF 校验变更请求。威胁模型与存储细节见[架构](docs/architecture.md)。
 
-模块与请求链路见 [architecture](docs/architecture.md)，后续工作见 [roadmap](docs/roadmap.md)。
+## 当前验收范围
 
-## 本轮实测（2026-10-28）
+构建和查看无凭据界面可以分开做。需要跑真实冒烟时，先准备可用于测试和计费的中转服务：
+
+~~~powershell
+dotnet test tests/PicLoom.LiveTests --filter Category=Live
+~~~
+
+完整一轮包含文生图、单参考图编辑、请求两张图，共三次生图调用。测试优先用 `PICLOOM_LIVE_BASE_URL`、`PICLOOM_LIVE_API_KEY`、`PICLOOM_LIVE_MODEL`，其次可能读取本机已保存的 BYOK；两处都找不到时跳过。运行 `dotnet test PicLoom.sln` 或 [verify.ps1](scripts/verify.ps1) 也会发现并执行这组三个用例，有凭据时会调用真实服务。前端测试命令目前允许零用例通过。
+
+<details>
+<summary>既有构建与手工验收记录</summary>
+
+以下为原 README 在 **2026-10-28** 记下的当时验收，供复现时参考。
 
 - Windows x64；SDK 10.0.403，Node v24.22.1，npm 11.19.1。
 - `dotnet build PicLoom.sln`：0 警告、0 错误。
@@ -127,3 +133,8 @@ dotnet ef database update --project src/PicLoom.Infrastructure
 原始输出/TRX 在 `artifacts/verification`，截图及行为结果在 `artifacts/browser-e2e`，这些是本地产物，不提交版本控制。外部 Chrome Connector 在操作中断连，改用独立无头 Chrome 验证，未把中断的人工浏览器流程计为通过。
 
 未验证：真实托盘菜单点击、独立 OS 进程强杀恢复、干净 VM、安装升级/回滚、生产级 Provider 配额与计费矩阵、完整资产 reconcile 与密钥泄漏矩阵。以上不由构建成功或一次真实冒烟推定通过。
+
+</details>
+
+当前保留的是原型和源码。任务取消、原请求重试入口、批量任务、安装升级和完整的资产恢复仍在[路线图](docs/roadmap.md)范围。Windows 干净环境的安装验收还未完成，仓库也尚未单独声明开源许可证。
+
