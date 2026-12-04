@@ -1,23 +1,31 @@
-# PicLoom
+<a name="picloom"></a>
 
-![PicLoom 横幅，生成插画里的紫色亚克力板、玻璃球和一组图像样张](docs/showcase/banner.jpg)
+# 🪄 PicLoom
+
+[![PicLoom 横幅，生成插画里的紫色亚克力板、玻璃球和一组图像样张](docs/showcase/banner.jpg)](https://huahua-technophile.github.io/PicLoom_Super-image-playground/)
 
 **在 Windows 本机留下每一次生图的提示词、参考图、任务状态和结果。** PicLoom 是单人使用的 P0 源码项目。图片与任务记录保存于本机，生成由自己配置的 OpenAI 兼容服务执行，并由该服务计费。
 
-[🖼️ 预览](#从一条任务开始) · [🛠️ 构建](#在-windows-启动) · [🔎 排查](#提交以后看哪里)
+[🖼️ 看任务页](#从一条任务开始) · [🛠️ Windows 构建](#在-windows-启动)
 
-[🧩 请求去向](#沿源码追踪请求) · [项目介绍](https://huahua-technophile.github.io/PicLoom_Super-image-playground/)
+[🔎 看状态](#提交以后看哪里) · [🧩 请求去向](#沿源码追踪请求)
 
 > [!NOTE]
 > 目前没有安装包，需要在 Windows 电脑自行构建。下方是真实前端的空数据预览。横幅中的紫色样张是生成插画。
 
-## 从一条任务开始
+<a name="从一条任务开始"></a>
 
-先记住表单、记录和结果放在哪里。即使没有 API Key，也可以在工作台查看任务表单，填写提示词并了解尺寸和分组的选择；生成按钮保持禁用。
+## 🖼️ 从一条任务开始
 
 [![PicLoom 真实前端构建的空数据任务页，页面提示未配置 API Key，并显示提示词、参考图、尺寸和生成参数](docs/showcase/task-empty.webp)](docs/showcase/task-empty.webp)
 
-这里展示的是实际前端在本地空数据测试夹具下的样子。点击看原图；本次取图没有运行 .NET 后端或调用图像服务。
+*真实前端的本地空数据预览。点击看原图。本次预览未启动 .NET 后端或请求图像服务。*
+
+**打开以后，可以先找这三个位置。**
+
+- **左栏选「任务」**，在右侧表单填提示词、添加参考图。
+- **图像尺寸区**切换所需比例或输入尺寸。
+- **顶部凭据提示**说明还未配置服务。无 API Key 时可以查看表单，生成按钮保持禁用。
 
 1. 在「任务」页先填提示词，看看「图像尺寸」里的自动、按比例、自定义宽高。分组保留「未分组」即可。当前没有 API Key 时可以看表单，生成按钮会保持禁用。
 2. 准备好中转服务后，进入「设置」的「API 连接（BYOK）」，填服务的 Base URL、API Key 和模型名，再保存。服务商文档里的模型名优先于界面示例。
@@ -34,7 +42,9 @@
 
 [详细参数、尺寸表与设计记录](docs/product/increment-01-byok-quickstart.md)
 
-## 在 Windows 启动
+<a name="在-windows-启动"></a>
+
+## 🛠️ 在 Windows 启动
 
 准备 Windows x64、.NET **10 SDK**、Node.js 24 LTS 和 npm。用 `dotnet --info` 确认安装了 SDK。项目在 [global.json](global.json) 中声明 10.0.100，允许在 10.0 内选更新的功能带。首次恢复依赖需要网络；[NuGet.Config](NuGet.Config) 使用官方包源。构建后可离线查看本地任务和文件。
 
@@ -73,7 +83,9 @@ Vite 固定使用 `127.0.0.1:5173`，把 `/api` 转发到默认后端 `127.0.0.1
 
 </details>
 
-## 提交以后看哪里
+<a name="提交以后看哪里"></a>
+
+## 🔎 提交以后看哪里
 
 开始前，在设置里可先点「测试连接」。该按钮读取服务商的模型列表端点，不发起生图请求。填写的 Key 或同一服务 origin 已保存的 Key 也可能随探测发送。连接成功说明这个读取请求能完成，具体模型、尺寸和端点的支持情况仍以服务商为准。碰到「无法确认」，先核对 Base URL、凭据适用的账号和服务商文档。
 
@@ -92,7 +104,11 @@ Vite 固定使用 `127.0.0.1:5173`，把 `/api` 转发到默认后端 `127.0.0.1
 
 按任务查看日志可用 `./scripts/logs.ps1 -TaskId <guid>`，依次对照 `provider.dispatch`、`provider.success` / `provider.failure` 和 `task.transition`。日志里可能有提示词片段和上游错误摘要，转发前请检查。
 
-## 沿源码追踪请求
+<a name="沿源码追踪请求"></a>
+
+## 🧩 沿源码追踪请求
+
+**本机保存内容，服务商负责出图。** 提示词和参考图通过本机接口发给你选择的端点。接到结果后，本机保存任务记录和图像文件。
 
 [![请求去向示意，浏览器把提示词和参考图交给本机 API，所选图像服务生成图片后返回给本机，任务快照和图片保存在本机](docs/showcase/request-flow.webp)](docs/showcase/request-flow.webp)
 
@@ -109,7 +125,9 @@ React/TypeScript 负责表单和轮询，.NET Minimal API 负责同源页面与�
 
 PicLoom 用 Windows DPAPI 加密保存 BYOK 凭据，并按当前 Windows 用户及服务 origin 读取。凭据用于请求认证，网页只显示掩码。本地会话以一次性引导令牌建立，通过 HttpOnly cookie 和内存 CSRF 校验变更请求。威胁模型与存储细节见[架构](docs/architecture.md)。
 
-## 当前验收范围
+<a name="当前验收范围"></a>
+
+## 🧪 当前验收范围
 
 构建和查看无凭据界面可以分开做。需要跑真实冒烟时，先准备可用于测试和计费的中转服务：
 
