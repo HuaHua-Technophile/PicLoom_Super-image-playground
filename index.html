@@ -2,9 +2,38 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
+  <meta name="darkreader-lock">
+  <meta name="color-scheme" content="only light">
+  <meta name="theme-color" content="#ffffff">
+  <script>
+    (() => {
+      const key = 'appearance:' + location.pathname.replace(/index[.]html$/, '');
+      const media = matchMedia('(prefers-color-scheme: dark)');
+      let mode;
+      try { mode = localStorage.getItem(key); } catch {}
+      if (!['light', 'dark'].includes(mode)) mode = 'auto';
+      function apply() {
+        const dark = mode === 'auto' ? media.matches : mode === 'dark';
+        document.documentElement.dataset.scheme = dark ? 'dark' : 'light';
+        document.querySelector('meta[name=color-scheme]').content = dark ? 'dark' : 'only light';
+        document.querySelector('meta[name=theme-color]').content = dark ? '#151719' : '#ffffff';
+      }
+      apply();
+      media.addEventListener('change', apply);
+      document.addEventListener('DOMContentLoaded', () => {
+        const select = document.getElementById('appearance');
+        select.value = mode;
+        select.hidden = false;
+        select.addEventListener('change', () => {
+          mode = select.value;
+          try { localStorage.setItem(key, mode); } catch {}
+          apply();
+        });
+      });
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="PicLoom 是面向 Windows 的本地生图工作台原型。了解如何使用自己的图像服务，从提示词和参考图创建任务，再在本地回看图片和参数。">
-  <meta name="theme-color" content="#25142f">
   <title>PicLoom | Windows 本地生图工作台</title>
   <link rel="canonical" href="https://huahua-technophile.github.io/PicLoom_Super-image-playground/">
   <meta property="og:type" content="website">
@@ -19,7 +48,7 @@
   <meta property="og:image:alt" content="生成插画：紫色透明材料铺在桌面上，前景是五张并排的色彩样片。">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" type="image/png" href="assets/favicon.png">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=scheme1">
 </head>
 <body>
   <a class="skip" href="#main">跳到正文</a>
@@ -30,6 +59,7 @@
         <a href="#workflow">任务流程</a>
         <a href="#data">数据与状态</a>
         <a href="#start">从源码运行</a>
+        <select hidden id="appearance" aria-label="配色"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select>
       </nav>
       <a class="source-top" href="https://github.com/HuaHua-Technophile/PicLoom_Super-image-playground">GitHub <span aria-hidden="true">↗</span></a>
     </div>
