@@ -1,4 +1,8 @@
+<div align="center">
+
 [![PicLoom 横幅，生成插画里的紫色亚克力板、玻璃球和一组图像样张](https://cdn.jsdelivr.net/gh/HuaHua-Technophile/PicLoom_Super-image-playground@main/docs/showcase/banner.jpg)](https://huahua-technophile.github.io/PicLoom_Super-image-playground/)
+
+</div>
 
 <h1 align="center"><a name="picloom"></a><a name="-picloom"></a>🪄 PicLoom</h1>
 
@@ -9,19 +13,17 @@
   <a href="#guide-5"><img alt="P0" src="https://img.shields.io/badge/P0-4263a9?style=flat-square"></a>
 </div>
 
-<table>
-<tr><td>
+<div align="center">
 
 **在 Windows 本机留下每一次生图的提示词、参考图、任务状态和结果。** PicLoom 是单人使用的 P0 源码项目。图片与任务记录保存于本机，生成由自己配置的 OpenAI 兼容服务执行，并由该服务计费。
+
+</div>
 
 <div align="center">
 
 [🖼️ 看任务页](#从一条任务开始) · [🛠️ Windows 构建](#在-windows-启动)<br>[🔎 看状态](#提交以后看哪里) · [🧩 请求去向](#沿源码追踪请求)
 
 </div>
-
-</td></tr>
-</table>
 
 > [!NOTE]
 > 目前没有安装包，需要在 Windows 电脑自行构建。下方是真实前端的空数据预览。横幅中的紫色样张是生成插画。
@@ -32,9 +34,17 @@
 
 ## 🖼️ 从一条任务开始
 
-[![PicLoom 真实前端构建的空数据任务页，页面提示未配置 API Key，并显示提示词、参考图、尺寸和生成参数](docs/showcase/task-empty.webp)](docs/showcase/task-empty.webp)
+<div align="center">
+
+[![PicLoom 真实前端构建的空数据任务页，页面提示未配置 API Key，并显示提示词、参考图、尺寸和生成参数](https://cdn.jsdelivr.net/gh/HuaHua-Technophile/PicLoom_Super-image-playground@main/docs/showcase/task-empty.webp)](https://cdn.jsdelivr.net/gh/HuaHua-Technophile/PicLoom_Super-image-playground@main/docs/showcase/task-empty.webp)
+
+</div>
+
+<div align="center">
 
 *真实前端的本地空数据预览。点击看原图。本次预览未启动 .NET 后端或请求图像服务。*
+
+</div>
 
 **打开以后，可以先找这三个位置。**
 
@@ -129,7 +139,11 @@ Vite 固定使用 `127.0.0.1:5173`，把 `/api` 转发到默认后端 `127.0.0.1
 
 **本机保存内容，服务商负责出图。** 提示词和参考图通过本机接口发给你选择的端点。接到结果后，本机保存任务记录和图像文件。
 
-[![请求去向示意，浏览器把提示词和参考图交给本机 API，所选图像服务生成图片后返回给本机，任务快照和图片保存在本机](docs/showcase/request-flow.webp)](docs/showcase/request-flow.webp)
+<div align="center">
+
+[![请求去向示意，浏览器把提示词和参考图交给本机 API，所选图像服务生成图片后返回给本机，任务快照和图片保存在本机](https://cdn.jsdelivr.net/gh/HuaHua-Technophile/PicLoom_Super-image-playground@main/docs/showcase/request-flow.webp)](https://cdn.jsdelivr.net/gh/HuaHua-Technophile/PicLoom_Super-image-playground@main/docs/showcase/request-flow.webp)
+
+</div>
 
 
 | 要看哪一步 | 对应入口 |
@@ -179,4 +193,3 @@ dotnet test tests/PicLoom.LiveTests --filter Category=Live
 </details>
 
 当前保留的是原型和源码。任务取消、原请求重试入口、批量任务、安装升级和完整的资产恢复仍在[路线图](docs/roadmap.md)范围。Windows 干净环境的安装验收还未完成，仓库也尚未单独声明开源许可证。
-
