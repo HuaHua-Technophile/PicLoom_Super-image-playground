@@ -1,19 +1,34 @@
-<a name="picloom"></a>
-
-# 🪄 PicLoom
-
 [![PicLoom 横幅，生成插画里的紫色亚克力板、玻璃球和一组图像样张](docs/showcase/banner.jpg)](https://huahua-technophile.github.io/PicLoom_Super-image-playground/)
+
+<h1 align="center"><a name="picloom"></a><a name="-picloom"></a>🪄 PicLoom</h1>
+
+<div align="center">
+  <a href="#guide-2"><img alt="Windows" src="https://img.shields.io/badge/Windows-6252ac?style=flat-square"></a>
+  <a href="#guide-4"><img alt=".NET" src="https://img.shields.io/badge/.NET-087c90?style=flat-square"></a>
+  <a href="#guide-1"><img alt="生图任务" src="https://img.shields.io/badge/%E7%94%9F%E5%9B%BE%E4%BB%BB%E5%8A%A1-7250bd?style=flat-square"></a>
+  <a href="#guide-5"><img alt="P0" src="https://img.shields.io/badge/P0-4263a9?style=flat-square"></a>
+</div>
+
+<table>
+<tr><td>
 
 **在 Windows 本机留下每一次生图的提示词、参考图、任务状态和结果。** PicLoom 是单人使用的 P0 源码项目。图片与任务记录保存于本机，生成由自己配置的 OpenAI 兼容服务执行，并由该服务计费。
 
-[🖼️ 看任务页](#从一条任务开始) · [🛠️ Windows 构建](#在-windows-启动)
+<div align="center">
 
-[🔎 看状态](#提交以后看哪里) · [🧩 请求去向](#沿源码追踪请求)
+[🖼️ 看任务页](#从一条任务开始) · [🛠️ Windows 构建](#在-windows-启动)<br>[🔎 看状态](#提交以后看哪里) · [🧩 请求去向](#沿源码追踪请求)
+
+</div>
+
+</td></tr>
+</table>
 
 > [!NOTE]
 > 目前没有安装包，需要在 Windows 电脑自行构建。下方是真实前端的空数据预览。横幅中的紫色样张是生成插画。
 
 <a name="从一条任务开始"></a>
+
+<a name="guide-1"></a>
 
 ## 🖼️ 从一条任务开始
 
@@ -43,6 +58,8 @@
 [详细参数、尺寸表与设计记录](docs/product/increment-01-byok-quickstart.md)
 
 <a name="在-windows-启动"></a>
+
+<a name="guide-2"></a>
 
 ## 🛠️ 在 Windows 启动
 
@@ -106,6 +123,8 @@ Vite 固定使用 `127.0.0.1:5173`，把 `/api` 转发到默认后端 `127.0.0.1
 
 <a name="沿源码追踪请求"></a>
 
+<a name="guide-4"></a>
+
 ## 🧩 沿源码追踪请求
 
 **本机保存内容，服务商负责出图。** 提示词和参考图通过本机接口发给你选择的端点。接到结果后，本机保存任务记录和图像文件。
@@ -126,6 +145,8 @@ React/TypeScript 负责表单和轮询，.NET Minimal API 负责同源页面与�
 PicLoom 用 Windows DPAPI 加密保存 BYOK 凭据，并按当前 Windows 用户及服务 origin 读取。凭据用于请求认证，网页只显示掩码。本地会话以一次性引导令牌建立，通过 HttpOnly cookie 和内存 CSRF 校验变更请求。威胁模型与存储细节见[架构](docs/architecture.md)。
 
 <a name="当前验收范围"></a>
+
+<a name="guide-5"></a>
 
 ## 🧪 当前验收范围
 
