@@ -1,4 +1,4 @@
-[![PicLoom 横幅，生成插画里的紫色亚克力板、玻璃球和一组图像样张](docs/showcase/banner.jpg)](https://huahua-technophile.github.io/PicLoom_Super-image-playground/)
+[![PicLoom 横幅，生成插画里的紫色亚克力板、玻璃球和一组图像样张](https://cdn.jsdelivr.net/gh/HuaHua-Technophile/PicLoom_Super-image-playground@main/docs/showcase/banner.jpg)](https://huahua-technophile.github.io/PicLoom_Super-image-playground/)
 
 <h1 align="center"><a name="picloom"></a><a name="-picloom"></a>🪄 PicLoom</h1>
 
